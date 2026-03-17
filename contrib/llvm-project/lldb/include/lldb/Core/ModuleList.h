@@ -520,6 +520,11 @@ protected:
 
   Notifier *m_notifier = nullptr;
 
+  // On FreeBSD 15.0 and later libc and libsys contain symbols with the same names
+  // which confuses lldb when it tries to find a function's address.
+  // See https://github.com/llvm/llvm-project/issues/180444
+  bool m_is_workaround_for_libsys_enabled = false;
+
 public:
   typedef LockingAdaptedIterable<collection, lldb::ModuleSP, vector_adapter,
                                  std::recursive_mutex>
@@ -533,6 +538,8 @@ public:
   ModuleIterableNoLocking ModulesNoLocking() const {
     return ModuleIterableNoLocking(m_modules);
   }
+
+  void EnableWorkaroundForLibsys() { m_is_workaround_for_libsys_enabled = true; }
 };
 
 } // namespace lldb_private

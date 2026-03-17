@@ -1493,6 +1493,10 @@ void Target::SetExecutableModule(ModuleSP &executable_sp,
                m_arch.GetSpec().GetTriple().getTriple());
     }
 
+    if (m_arch.GetSpec().GetTriple().isOSFreeBSD()) {
+      m_images.EnableWorkaroundForLibsys();
+    }
+
     FileSpecList dependent_files;
     ObjectFile *executable_objfile = executable_sp->GetObjectFile();
     bool load_dependents = true;

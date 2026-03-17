@@ -235,6 +235,17 @@ void ModuleList::AppendImpl(const ModuleSP &module_sp, bool use_notifier) {
       if (!elem_zero_is_executable && obj 
           && obj->GetType() == ObjectFile::Type::eTypeExecutable) {
         m_modules.insert(m_modules.begin(), module_sp);
+      } else if (m_is_workaround_for_libsys_enabled &&
+                 module_sp->GetPlatformFileSpec().GetFilename().GetStringRef().
+                 starts_with("libsys.so")) {
+        auto p = m_modules.begin();
+        for ( ; p != m_modules.end(); ++p) {
+          if ((*p)->GetPlatformFileSpec().GetFilename().GetStringRef().
+              starts_with("libc.so"))
+            break;
+        }
+        // Insert libsys just before libc (or at the end if libc was not found)
+        m_modules.insert(p, module_sp);
       } else {
         m_modules.push_back(module_sp);
       }
